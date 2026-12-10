@@ -1,5 +1,5 @@
 # SiHadir
-<img src="sihadir2.png" alt="Tampilan SiHadir" width="800" />
+<img src="sihadir2.png" alt="Tampilan SiHadir" width="1000" />
 
 
 
