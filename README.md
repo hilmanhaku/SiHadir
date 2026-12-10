@@ -1,5 +1,6 @@
 # SiHadir
-![Tampilan SiHadir](sihadir.png)
+<img src="sihadir.png" alt="Tampilan SiHadir" width="600" />
+
 
 
 SiHadir is a Laravel 10 attendance application for managing students and classes, recording attendance manually or by QR code, and printing monthly attendance reports.
