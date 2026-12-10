@@ -1,0 +1,9 @@
+@extends('layouts.app')
+@section('title', 'Laporan Jurnal Mengajar')
+@section('content')
+<section class="no-print flex justify-end"><button onclick="window.print()" class="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white"><i class="fa-solid fa-print mr-2"></i>Cetak / Simpan PDF</button></section>
+<section class="rounded-2xl border border-slate-200 bg-white p-6">
+    <div class="border-b pb-5 text-center"><h2 class="text-xl font-extrabold uppercase">Laporan Jurnal Mengajar Guru</h2><p class="text-xs text-slate-500">SiHadir · Periode {{ !empty($filters['from']) ? $filters['from'] : 'Semua' }} s.d. {{ !empty($filters['to']) ? $filters['to'] : 'Sekarang' }}</p></div>
+    <div class="mt-5 overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="px-3 py-3">Tanggal</th><th class="px-3 py-3">Kelas / Mapel</th><th class="px-3 py-3">Jam</th><th class="px-3 py-3">Pokok Bahasan</th><th class="px-3 py-3">Hadir</th><th class="px-3 py-3">Tidak Hadir</th><th class="px-3 py-3">Catatan</th></tr></thead><tbody class="divide-y">@forelse($journals as $journal)<tr><td class="px-3 py-3">{{ $journal->journal_date->format('d/m/Y') }}</td><td class="px-3 py-3">{{ $journal->classroom->name }}<br><span class="text-xs text-slate-500">{{ $journal->subject->name }}</span></td><td class="px-3 py-3">{{ $journal->period }}</td><td class="px-3 py-3 font-semibold">{{ $journal->topic }}</td><td class="px-3 py-3 text-center">{{ $journal->present_count }}</td><td class="px-3 py-3 text-center">{{ $journal->absent_count }}</td><td class="px-3 py-3">{{ $journal->notes }}</td></tr>@empty<tr><td colspan="7" class="py-10 text-center text-slate-500">Tidak ada data jurnal.</td></tr>@endforelse</tbody></table></div>
+</section>
+@endsection

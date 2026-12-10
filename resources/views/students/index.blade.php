@@ -4,6 +4,7 @@
 <section class="flex flex-wrap items-center justify-between gap-3">
     <div><h2 class="text-xl font-extrabold">Data siswa & kokarde QR</h2><p class="mt-1 text-sm text-slate-500">Token QR dibuat otomatis dan tersimpan bersama data siswa.</p></div>
     <div class="flex gap-2">
+        <form method="post" action="{{ route('students.import') }}" enctype="multipart/form-data" class="no-print flex gap-2">@csrf<input type="file" name="file" accept=".csv,.txt,.xlsx" required class="max-w-44 text-xs"><button class="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700"><i class="fa-solid fa-file-import mr-1"></i>Impor CSV/Excel</button></form>
         <button onclick="window.print()" class="no-print rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold hover:bg-slate-50"><i class="fa-solid fa-print mr-2"></i>Cetak kartu</button>
         @if(auth()->user()->isAdmin())<a href="{{ route('students.create') }}" class="no-print rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700"><i class="fa-solid fa-plus mr-1"></i>Tambah siswa</a>@endif
     </div>

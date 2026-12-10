@@ -12,11 +12,15 @@ class Attendance extends Model
 
     protected $fillable = [
         'student_id', 'user_id', 'subject_id', 'attendance_date', 'status',
-        'method', 'recorded_at', 'note', 'evidence_path',
+        'method', 'recorded_at', 'late_after', 'latitude', 'longitude',
+        'location_accuracy', 'note', 'evidence_path',
     ];
 
     protected $casts = [
         'attendance_date' => 'date',
+        'latitude' => 'float',
+        'longitude' => 'float',
+        'location_accuracy' => 'integer',
     ];
 
     public function student(): BelongsTo

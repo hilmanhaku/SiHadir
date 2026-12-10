@@ -22,4 +22,14 @@ class Classroom extends Model
     {
         return $this->hasMany(Student::class);
     }
+
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(ClassSchedule::class);
+    }
+
+    public function teachingJournals(): HasMany
+    {
+        return $this->hasMany(TeachingJournal::class);
+    }
 }

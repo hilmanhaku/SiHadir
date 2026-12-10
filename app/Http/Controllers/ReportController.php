@@ -33,8 +33,9 @@ class ReportController extends Controller
             ->when(! empty($filters['classroom_id']), fn ($query) => $query->where('classroom_id', $filters['classroom_id']))
             ->orderBy('name')->get()->map(function (Student $student) use ($counts) {
                 $studentCounts = $counts->get($student->id, collect())->pluck('total', 'status');
-                $student->setAttribute('attendance_counts', [
+                $student->setAttribute(                'attendance_counts', [
                     'hadir' => (int) $studentCounts->get('hadir', 0),
+                    'terlambat' => (int) $studentCounts->get('terlambat', 0),
                     'izin' => (int) $studentCounts->get('izin', 0),
                     'sakit' => (int) $studentCounts->get('sakit', 0),
                     'alpa' => (int) $studentCounts->get('alpa', 0),

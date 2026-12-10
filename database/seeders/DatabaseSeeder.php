@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Classroom;
+use App\Models\MaterialCategory;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\User;
@@ -40,6 +41,15 @@ class DatabaseSeeder extends Seeder
             Subject::updateOrCreate(['code' => $subject['code']], $subject);
         }
 
+        foreach ([
+            ['name' => 'Modul', 'description' => 'Modul pembelajaran siswa'],
+            ['name' => 'Materi Presentasi', 'description' => 'Slide atau bahan presentasi'],
+            ['name' => 'Lembar Kerja', 'description' => 'Lembar kerja dan latihan'],
+            ['name' => 'Referensi', 'description' => 'Bahan referensi tambahan'],
+        ] as $category) {
+            MaterialCategory::updateOrCreate(['name' => $category['name']], $category);
+        }
+
         $students = [
             ['2524101', 'Aulia Rahma', 'P', 'X TJKT 1'],
             ['2524102', 'Bima Sakti Putra', 'L', 'X TJKT 1'],
@@ -51,7 +61,7 @@ class DatabaseSeeder extends Seeder
             ['2524301', 'Hendra Wijaya', 'L', 'XI RPL 1'],
         ];
         foreach ($students as [$nis, $name, $gender, $className]) {
-            Student::updateOrCreate(
+            $student = Student::updateOrCreate(
                 ['nis' => $nis],
                 [
                     'name' => $name,
@@ -61,8 +71,17 @@ class DatabaseSeeder extends Seeder
                     'qr_token' => 'SHD-'.$nis,
                 ]
             );
+            User::updateOrCreate(
+                ['email' => $nis.'@siswa.sihadir.sch.id'],
+                [
+                    'name' => $name,
+                    'role' => 'siswa',
+                    'student_id' => $student->id,
+                    'password' => 'password123',
+                ]
+            );
         }
 
-        $this->command?->info('Akun demo: admin@sihadir.sch.id dan zaki.guru@sihadir.sch.id (kata sandi password123).');
+        $this->command?->info('Akun demo: admin@sihadir.sch.id, zaki.guru@sihadir.sch.id, dan NIS@siswa.sihadir.sch.id (kata sandi password123).');
     }
 }

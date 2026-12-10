@@ -42,6 +42,38 @@ class AttendanceWorkflowTest extends TestCase
         $this->assertDatabaseHas('attendances', ['student_id' => $student->id, 'status' => 'hadir', 'method' => 'qr']);
     }
 
+    public function test_teacher_cannot_scan_a_student_who_already_self_attended(): void
+    {
+        $teacher = User::factory()->create(['role' => 'guru']);
+        $classroom = Classroom::create(['name' => 'X TJKT 1', 'grade' => 'X', 'school_year' => '2026/2027']);
+        $subject = Subject::create(['code' => 'PWB-01', 'name' => 'Pemrograman Web', 'weekly_hours' => 4]);
+        $student = Student::create([
+            'nis' => '2524101',
+            'qr_token' => 'SHD-2524101',
+            'name' => 'Aulia Rahma',
+            'gender' => 'P',
+            'classroom_id' => $classroom->id,
+        ]);
+        Attendance::create([
+            'student_id' => $student->id,
+            'user_id' => $teacher->id,
+            'subject_id' => $subject->id,
+            'attendance_date' => '2026-12-09',
+            'status' => 'hadir',
+            'method' => 'self',
+            'recorded_at' => '07:30:00',
+        ]);
+
+        $this->actingAs($teacher)->postJson(route('attendance.scan'), [
+            'token' => $student->qr_token,
+            'classroom_id' => $classroom->id,
+            'subject_id' => $subject->id,
+            'attendance_date' => '2026-12-09',
+        ])->assertOk()->assertJsonPath('duplicate', true);
+
+        $this->assertSame(1, Attendance::count());
+    }
+
     public function test_teacher_cannot_access_administrator_routes(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'guru']))
@@ -51,6 +83,7 @@ class AttendanceWorkflowTest extends TestCase
 
     public function test_administrator_can_render_application_pages(): void
     {
+        $this->withoutExceptionHandling();
         $this->actingAs(User::factory()->create(['role' => 'admin']));
 
         foreach ([
@@ -62,6 +95,12 @@ class AttendanceWorkflowTest extends TestCase
             'attendance.index',
             'attendance.create',
             'reports.index',
+            'grades.index',
+            'materials.index',
+            'schedules.index',
+            'journals.index',
+            'report-cards.index',
+            'assignments.index',
         ] as $route) {
             $this->get(route($route))->assertOk();
         }

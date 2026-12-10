@@ -65,5 +65,7 @@ class Kernel extends HttpKernel
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
+        'student' => \App\Http\Middleware\EnsureUserIsStudent::class,
+        'staff' => \App\Http\Middleware\EnsureUserIsStaff::class,
     ];
 }

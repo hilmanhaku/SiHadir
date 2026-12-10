@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Attendance;
 use App\Models\Classroom;
+use App\Models\ClassSchedule;
 use App\Models\Student;
 use App\Models\Subject;
 use Illuminate\Http\JsonResponse;
@@ -21,7 +22,7 @@ class AttendanceController extends Controller
         $request->validate([
             'date' => ['nullable', 'date_format:Y-m-d'],
             'classroom_id' => ['nullable', 'integer', 'exists:classrooms,id'],
-            'status' => ['nullable', Rule::in(['hadir', 'izin', 'sakit', 'alpa'])],
+            'status' => ['nullable', Rule::in(['hadir', 'terlambat', 'izin', 'sakit', 'alpa'])],
             'q' => ['nullable', 'string', 'max:100'],
         ]);
         $attendances = Attendance::with(['student.classroom', 'subject', 'user'])
@@ -45,6 +46,10 @@ class AttendanceController extends Controller
         $classroomId = $filters['classroom_id'] ?? $classrooms->first()?->id;
         $subjectId = $filters['subject_id'] ?? Subject::query()->value('id');
         $date = $filters['date'] ?? now()->toDateString();
+        $schedule = $classroomId && $subjectId
+            ? ClassSchedule::where('classroom_id', $classroomId)->where('subject_id', $subjectId)
+                ->where('day_of_week', now()->dayOfWeekIso)->first()
+            : null;
         $students = $classroomId
             ? Student::where('classroom_id', $classroomId)->with(['attendances' => fn ($query) => $query->where('subject_id', $subjectId)->whereDate('attendance_date', $date)])->orderBy('name')->get()
             : collect();
@@ -56,6 +61,7 @@ class AttendanceController extends Controller
             'classroomId' => $classroomId,
             'subjectId' => $subjectId,
             'date' => $date,
+            'schedule' => $schedule,
         ]);
     }
 
@@ -67,7 +73,7 @@ class AttendanceController extends Controller
             'attendance_date' => ['required', 'date'],
             'records' => ['required', 'array', 'min:1'],
             'records.*.student_id' => ['required', 'integer', 'distinct', 'exists:students,id'],
-            'records.*.status' => ['required', Rule::in(['hadir', 'izin', 'sakit', 'alpa'])],
+            'records.*.status' => ['required', Rule::in(['hadir', 'terlambat', 'izin', 'sakit', 'alpa'])],
             'records.*.method' => ['nullable', Rule::in(['manual', 'qr'])],
             'records.*.note' => ['nullable', 'string', 'max:1000'],
             'evidence.*' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
@@ -117,6 +123,8 @@ class AttendanceController extends Controller
             'classroom_id' => ['required', 'exists:classrooms,id'],
             'subject_id' => ['required', 'exists:subjects,id'],
             'attendance_date' => ['required', 'date'],
+            'scan_time' => ['nullable', 'date_format:H:i'],
+            'late_after' => ['nullable', 'date_format:H:i'],
         ]);
         $token = trim($data['token']);
         $result = DB::transaction(function () use ($data, $token, $request) {
@@ -133,7 +141,7 @@ class AttendanceController extends Controller
                 ->where('subject_id', $data['subject_id'])
                 ->whereDate('attendance_date', $data['attendance_date'])
                 ->first();
-            if ($attendance && $attendance->status === 'hadir' && $attendance->method === 'qr') {
+            if ($attendance && in_array($attendance->status, ['hadir', 'terlambat'], true)) {
                 return [
                     'duplicate' => true,
                     'message' => $student->name.' sudah tercatat hadir.',
@@ -147,17 +155,21 @@ class AttendanceController extends Controller
                 'attendance_date' => $data['attendance_date'],
             ]);
             $attendance->user_id = $request->user()->id;
-            $attendance->status = 'hadir';
+            $recordedAt = $data['scan_time'] ?? now()->format('H:i');
+            $isLate = ! empty($data['late_after']) && $recordedAt > $data['late_after'];
+            $attendance->status = $isLate ? 'terlambat' : 'hadir';
             $attendance->method = 'qr';
-            $attendance->recorded_at = now()->format('H:i:s');
-            $attendance->note = 'Scan QR Kokarde';
+            $attendance->recorded_at = $recordedAt.':00';
+            $attendance->late_after = $data['late_after'] ?? null;
+            $attendance->note = $isLate ? 'Scan QR Kokarde — Terlambat' : 'Scan QR Kokarde';
             $attendance->save();
 
             return [
                 'duplicate' => false,
-                'message' => $student->name.' berhasil dicatat hadir.',
+                'message' => $student->name.' berhasil dicatat '.($isLate ? 'terlambat.' : 'hadir.'),
                 'student' => $student->name,
                 'time' => substr($attendance->recorded_at, 0, 5),
+                'late' => $isLate,
             ];
         });
 

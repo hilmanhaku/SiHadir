@@ -8,6 +8,12 @@
         <label class="text-xs font-semibold text-slate-600">Mata pelajaran<select name="subject_id" onchange="this.form.submit()" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm">@foreach($subjects as $subject)<option value="{{ $subject->id }}" @selected($subjectId == $subject->id)>{{ $subject->code }} · {{ $subject->name }}</option>@endforeach</select></label>
         <label class="text-xs font-semibold text-slate-600">Tanggal<input type="date" name="date" value="{{ $date }}" onchange="this.form.submit()" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"></label>
     </form>
+    @if($schedule)
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <span><i class="fa-solid fa-clock mr-2"></i>Sesi {{ substr($schedule->start_time,0,5) }}–{{ substr($schedule->end_time,0,5) }} · Batas tepat waktu <strong>{{ substr($schedule->late_after,0,5) }}</strong></span>
+            <span class="text-xs">Pemindaian melewati batas otomatis berstatus Terlambat.</span>
+        </div>
+    @endif
 </section>
 @if($classrooms->isEmpty() || $subjects->isEmpty())
     <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">Tambahkan setidaknya satu kelas, mata pelajaran, dan siswa sebelum mulai mencatat absensi.</div>
@@ -23,7 +29,7 @@
         </div>
         <div id="qr-reader" class="mx-auto mt-4 hidden max-w-md overflow-hidden rounded-xl"></div>
         <div class="mt-4 border-t border-white/10 pt-4">
-            <form id="token-form" class="flex gap-2"><input id="token-input" autocomplete="off" placeholder="Ketik / pindai token QR atau NIS" class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-slate-500"><button class="rounded-xl bg-emerald-600 px-4 text-sm font-bold">Catat hadir</button></form>
+            <form id="token-form" class="flex gap-2"><input id="token-input" autocomplete="off" placeholder="Ketik / pindai token QR atau NIS" class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-slate-500"><input id="scan-time" type="time" value="{{ now()->format('H:i') }}" class="w-28 rounded-xl border border-slate-700 bg-slate-900 px-2 py-2.5 text-sm text-white" title="Simulasi jam scan"><button class="rounded-xl bg-emerald-600 px-4 text-sm font-bold">Catat hadir</button></form>
             <p id="scan-message" role="status" class="mt-3 min-h-5 text-sm text-emerald-300"></p>
         </div>
     </div>
@@ -42,7 +48,7 @@
         @forelse($students as $index => $student)
             @php($current = $student->attendances->first())
             <tr><td class="whitespace-nowrap px-4 py-3 font-semibold">{{ $student->name }}<div class="text-xs font-normal text-slate-400">{{ $student->nis }}</div></td>
-                <td class="px-4 py-3"><input type="hidden" name="records[{{ $index }}][student_id]" value="{{ $student->id }}"><select name="records[{{ $index }}][status]" class="status-select rounded-lg border border-slate-200 px-2 py-2 text-sm">@foreach(['hadir','izin','sakit','alpa'] as $status)<option value="{{ $status }}" @selected(old("records.$index.status", $current?->status ?? 'alpa') === $status)>{{ ucfirst($status) }}</option>@endforeach</select><input type="hidden" name="records[{{ $index }}][method]" value="{{ old("records.$index.method", $current?->method ?? 'manual') }}"></td>
+                <td class="px-4 py-3"><input type="hidden" name="records[{{ $index }}][student_id]" value="{{ $student->id }}"><select name="records[{{ $index }}][status]" class="status-select rounded-lg border border-slate-200 px-2 py-2 text-sm">                @foreach(['hadir','terlambat','izin','sakit','alpa'] as $status)<option value="{{ $status }}" @selected(old("records.$index.status", $current?->status ?? 'alpa') === $status)>{{ ucfirst($status) }}</option>@endforeach</select><input type="hidden" name="records[{{ $index }}][method]" value="{{ old("records.$index.method", $current?->method ?? 'manual') }}"></td>
                 <td class="px-4 py-3"><input name="records[{{ $index }}][note]" value="{{ old("records.$index.note", $current?->note) }}" maxlength="1000" placeholder="Opsional" class="w-40 rounded-lg border border-slate-200 px-2 py-2 text-sm"></td>
                 <td class="px-4 py-3"><input type="file" name="evidence[{{ $student->id }}]" accept=".jpg,.jpeg,.png,.pdf" class="max-w-44 text-xs text-slate-500"></td>
             </tr>
@@ -57,8 +63,10 @@
 @if($classrooms->isNotEmpty() && $subjects->isNotEmpty())
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
+@php($lateAfter = $schedule ? substr($schedule->late_after, 0, 5) : null)
+@php($scanOptions = ['classroom_id' => $classroomId, 'subject_id' => $subjectId, 'attendance_date' => $date, 'late_after' => $lateAfter])
 const scanUrl = @json(route('attendance.scan'));
-const scanOptions = @json(['classroom_id' => $classroomId, 'subject_id' => $subjectId, 'attendance_date' => $date]);
+const scanOptions = @json($scanOptions);
 const scanMessage = document.getElementById('scan-message');
 const cameraSelect = document.getElementById('camera-select');
 const cameraToggle = document.getElementById('camera-toggle');
@@ -73,7 +81,7 @@ async function submitScan(token) {
         const response = await fetch(scanUrl, {
             method: 'POST',
             headers: {'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content},
-            body: JSON.stringify({...scanOptions, token:token.trim()})
+            body: JSON.stringify({...scanOptions, token:token.trim(), scan_time:document.getElementById('scan-time').value})
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.message || Object.values(data.errors || {}).flat().join(' ') || 'Pemindaian gagal.');

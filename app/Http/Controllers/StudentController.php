@@ -64,6 +64,9 @@ class StudentController extends Controller
 
     public function destroy(Student $student): RedirectResponse
     {
+        if ($student->user()->exists()) {
+            return back()->withErrors(['student' => 'Siswa yang memiliki akun tidak dapat dihapus. Hapus akun terlebih dahulu.']);
+        }
         if ($student->photo_path) {
             Storage::disk('public')->delete($student->photo_path);
         }
