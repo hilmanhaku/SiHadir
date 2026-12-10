@@ -27,7 +27,6 @@ The app uses the configured Laravel database connection (`mysql` by default). Fo
 The seeder creates:
 
 - Admin: `admin@sihadir.sch.id`
-- Guru: `zaki.guru@sihadir.sch.id`
 - Password for both: `password123`
 
 Change these demo passwords before using the app beyond local development.
