@@ -1,5 +1,5 @@
 # SiHadir — Sistem Informasi Kehadiran & Akademik Siswa
-https://haku.infinityfreeapp.com/student
+https://haku.infinityfreeapp.com
 ![Laravel](https://img.shields.io/badge/Laravel-10.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.1%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
