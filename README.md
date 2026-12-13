@@ -22,7 +22,7 @@ https://haku.infinityfreeapp.com
 | :--- | :--- |
 | **Nama Aplikasi** | **SiHadir** (Sistem Informasi Kehadiran Siswa) |
 | **Mata Kuliah** | Ujian Akhir Semester — Bahasa Pemrograman III (PHP/MySQL) |
-| **Penyusun** | Hilman Hadi Kusuma (NIM: `2524123`) |
+| **Penyusun** | Hilman Hadi Kusuma (NIM: `2524123`) &  Farhan Febriansyah (NIM: `2524114`) |
 | **Program Studi / Fakultas** | PTIK / FTIK — UIN Sjech M. Djamil Djambek Bukittinggi |
 | **Dosen Pengampu** | Ahmad Zaki, S.T., M.Kom. |
 | **Tahun Ajaran** | 2026/2027 |
