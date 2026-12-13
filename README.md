@@ -1,5 +1,10 @@
 # SiHadir — Sistem Informasi Kehadiran & Akademik Siswa
-https://haku.infinityfreeapp.com
+
+## Demo Aplikasi
+
+- [InfinityFree](https://haku.infinityfreeapp.com)
+- [Wasmer](https://sihadir.wasmer.app/)
+
 ![Laravel](https://img.shields.io/badge/Laravel-10.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.1%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
@@ -201,4 +206,3 @@ Ikuti langkah-langkah berikut untuk menjalankan proyek **SiHadir** di komputer l
 Proyek ini dikembangkan untuk keperluan akademik pada mata kuliah **Bahasa Pemrograman III** — Program Studi Pendidikan Teknik Informatika dan Komputer (PTIK), FTIK UIN Sjech M. Djamil Djambek Bukittinggi.
 
 © 2026 **SiHadir — Sistem Informasi Kehadiran Siswa**.
-
