@@ -60,6 +60,28 @@ class StudentPortalController extends Controller
             ->values()
             ->all();
 
+        $recentMaterials = LearningMaterial::with(['subject', 'category', 'user'])
+            ->where('is_published', true)
+            ->where(function ($query) use ($student) {
+                $query->whereNull('classroom_id')->orWhere('classroom_id', $student->classroom_id);
+            })
+            ->latest()
+            ->limit(6)
+            ->get();
+        $materialSubmissions = AssignmentSubmission::where('student_id', $student->id)
+            ->whereIn('learning_material_id', $recentMaterials->pluck('id'))
+            ->get()
+            ->keyBy('learning_material_id');
+        $submittedMaterialIds = AssignmentSubmission::where('student_id', $student->id)
+            ->pluck('learning_material_id');
+        $pendingTasksCount = LearningMaterial::where('is_published', true)
+            ->where('accepts_submissions', true)
+            ->where(function ($query) use ($student) {
+                $query->whereNull('classroom_id')->orWhere('classroom_id', $student->classroom_id);
+            })
+            ->whereNotIn('id', $submittedMaterialIds)
+            ->count();
+
         return view('student.portal', [
             'student' => $student,
             'attendance' => $attendance,
@@ -67,6 +89,9 @@ class StudentPortalController extends Controller
             'attendanceTrend' => $attendanceTrend,
             'attendanceCompositionPercentages' => $attendanceCompositionPercentages,
             'attendanceCompositionChartData' => $attendanceCompositionChartData,
+            'pendingTasksCount' => $pendingTasksCount,
+            'recentMaterials' => $recentMaterials,
+            'materialSubmissions' => $materialSubmissions,
             'todaySchedules' => ClassSchedule::with(['subject', 'user'])
                 ->where('classroom_id', $student->classroom_id)
                 ->where('day_of_week', now()->dayOfWeekIso)

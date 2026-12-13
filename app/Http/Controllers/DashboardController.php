@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Attendance;
+use App\Models\AccountRequest;
 use App\Models\Announcement;
+use App\Models\AssignmentSubmission;
+use App\Models\Attendance;
 use App\Models\Classroom;
 use App\Models\ClassSchedule;
 use App\Models\Student;
+use App\Models\TeachingJournal;
+use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
@@ -63,9 +67,24 @@ class DashboardController extends Controller
             ['alpa', 'desc'],
         ])->take(8)->values();
 
+        $userId = auth()->id();
+        $todayDayOfWeek = now()->dayOfWeekIso;
+
         return view('dashboard', [
             'studentCount' => $studentCount,
+            'teacherCount' => User::where('role', 'guru')->count(),
             'classroomCount' => Classroom::count(),
+            'pendingAccountRequestsCount' => AccountRequest::where('status', 'pending')->count(),
+            'teacherSchedulesTodayCount' => ClassSchedule::where('day_of_week', $todayDayOfWeek)
+                ->where('user_id', $userId)
+                ->count(),
+            'ungradedSubmissionsCount' => AssignmentSubmission::whereNull('graded_at')
+                ->whereHas('material', fn ($query) => $query->where('user_id', $userId))
+                ->count(),
+            'teacherJournalThisMonthCount' => TeachingJournal::where('user_id', $userId)
+                ->whereMonth('journal_date', now()->month)
+                ->whereYear('journal_date', now()->year)
+                ->count(),
             'todayCount' => (clone $todayRecords)->count(),
             'todayPresent' => $todayPresent,
             'todayAttendancePercentage' => $studentCount ? round(($todayPresent / $studentCount) * 100, 1) : 0,
@@ -85,7 +104,7 @@ class DashboardController extends Controller
                     $query->whereNull('expires_at')->orWhere('expires_at', '>=', now());
                 })->latest('published_at')->limit(3)->get(),
             'schedules' => ClassSchedule::with(['classroom', 'subject', 'user'])
-                ->where('day_of_week', now()->dayOfWeekIso)->orderBy('start_time')->limit(6)->get(),
+                ->where('day_of_week', $todayDayOfWeek)->orderBy('start_time')->limit(6)->get(),
         ]);
     }
 }
