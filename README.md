@@ -172,7 +172,8 @@ Ikuti langkah-langkah berikut untuk menjalankan proyek **SiHadir** di komputer l
 | :--- | :--- | :--- | :--- |
 | **Administrator** | `admin@sihadir.sch.id` | `password123` | Kelola seluruh data master, validasi akun, laporan lengkap |
 | **Guru** | `hilmanhadikusuma154@gmail.com` | `Haku2524123` | Scan QR kokarde, input nilai, materi & tugas, jurnal, PDF |
-| **Siswa** | `2524101` (Rafi Alfarizi) | `password123` | Cetak kokarde QR, absen mandiri, materi/tugas, rapor pribadi |
+| **Siswa** | `farhan@gmail.com` (Farhan) | `12345678` | Cetak kokarde QR, absen mandiri, materi/tugas, rapor pribadi |
+| **Siswa** | `hilmanhaku` (Hilman) | `12345678` | Cetak kokarde QR, absen mandiri, materi/tugas, rapor pribadi |
 
 ---
 
